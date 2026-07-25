@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/xml/doom_widget_info.xml
+     updatePeriodMillis 最短 30 分鐘（1800000）—— Android 系統限制，設更小也不會更快。
+     這個資料 30 分鐘更新一次綽綽有餘，使用者想立刻更新可以點一下 widget。 -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="70dp"
+    android:targetCellWidth="3"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:initialLayout="@layout/widget_doom"
+    android:previewLayout="@layout/widget_doom"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_description"/>

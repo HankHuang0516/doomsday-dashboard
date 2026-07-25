@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/widget_doom.xml
+     桌面小工具版面：大分數 + 判詞 + 一句旁白。
+     刻意做得像儀表讀數，跟網頁版同一個視覺語言。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/widget_bg"
+    android:padding="14dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="今天地球還好嗎"
+        android:textSize="10sp"
+        android:letterSpacing="0.14"
+        android:textColor="#6B665A"
+        android:fontFamily="monospace"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:baselineAligned="true"
+        android:layout_marginTop="2dp">
+
+        <TextView
+            android:id="@+id/widget_score"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textSize="38sp"
+            android:textStyle="bold"
+            android:textColor="#4C6B3C"
+            android:fontFamily="monospace"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="/100"
+            android:textSize="13sp"
+            android:textColor="#6B665A"
+            android:fontFamily="monospace"
+            android:layout_marginStart="2dp"/>
+
+        <TextView
+            android:id="@+id/widget_verdict"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="讀取中…"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#1F1D18"
+            android:layout_marginStart="10dp"
+            android:maxLines="2"
+            android:ellipsize="end"/>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_narration"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textSize="11sp"
+        android:textColor="#6B665A"
+        android:layout_marginTop="4dp"
+        android:maxLines="2"
+        android:ellipsize="end"/>
+</LinearLayout>

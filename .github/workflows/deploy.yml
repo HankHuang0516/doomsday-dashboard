@@ -1,0 +1,47 @@
+name: Deploy to GitHub Pages
+
+# GitHub Pages 只服務靜態檔，沒有伺服器函式。
+# 所以 widget 要的 /api/score.json 改由這個 workflow 定時算好、直接打包進部署，
+# 不 commit 進倉庫（避免一堆機器人 commit 洗版）。
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 每 30 分鐘更新一次分數。
+    # 注意：GitHub 的排程不保證準時，尖峰時可能延遲 5–20 分鐘，這個資料可以接受。
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 產生 score.json（給桌面小工具抓）
+        run: node scripts/build-score.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

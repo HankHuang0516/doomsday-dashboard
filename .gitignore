@@ -1,0 +1,4 @@
+node_modules/
+.wrangler/
+# 由 CI 產生，不進版控
+public/api/score.json

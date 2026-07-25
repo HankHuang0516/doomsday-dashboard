@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今天地球還好嗎 — 末日儀表板</title>
+<meta name="description" content="半開玩笑的地球狀態總覽：地震、地磁風暴、太陽閃焰、國際太空站、市場恐慌。資料全部即時、來自公開來源。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1D18'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23B07213' stroke-width='2.5'/%3E%3Cpath d='M4 16h24' stroke='%23B07213' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#E9E4D8; --surface:#F4F1E8; --surface2:#DFD9C9;
+  --ink:#1F1D18; --muted:#6B665A; --rule:#CDC5B2;
+  --slate:#2E4A5C;
+  --ok:#4C6B3C; --ok-bg:#DCE4D0;
+  --warn:#B07213; --warn-bg:#F0E3C6;
+  --crit:#9C2B1F; --crit-bg:#F2D9D4;
+  --dead:#7A7364; --dead-bg:#DFD9C9;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#15161A; --surface:#1D1F25; --surface2:#262931;
+  --ink:#E7E3D7; --muted:#938F82; --rule:#343841;
+  --slate:#8FB4CC;
+  --ok:#7FB05E; --ok-bg:#1E2A18;
+  --warn:#E2A33C; --warn-bg:#33270F;
+  --crit:#E86A5A; --crit-bg:#361713;
+  --dead:#7A7364; --dead-bg:#24262C;
+}}
+:root[data-theme="dark"]{
+  --paper:#15161A; --surface:#1D1F25; --surface2:#262931;
+  --ink:#E7E3D7; --muted:#938F82; --rule:#343841;
+  --slate:#8FB4CC;
+  --ok:#7FB05E; --ok-bg:#1E2A18;
+  --warn:#E2A33C; --warn-bg:#33270F;
+  --crit:#E86A5A; --crit-bg:#361713;
+  --dead:#7A7364; --dead-bg:#24262C;
+}
+:root[data-theme="light"]{
+  --paper:#E9E4D8; --surface:#F4F1E8; --surface2:#DFD9C9;
+  --ink:#1F1D18; --muted:#6B665A; --rule:#CDC5B2;
+  --slate:#2E4A5C;
+  --ok:#4C6B3C; --ok-bg:#DCE4D0;
+  --warn:#B07213; --warn-bg:#F0E3C6;
+  --crit:#9C2B1F; --crit-bg:#F2D9D4;
+  --dead:#7A7364; --dead-bg:#DFD9C9;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+
+/* ---------- station header ---------- */
+.station{border:2px solid var(--ink);background:var(--surface);padding:14px 16px;margin-bottom:14px}
+.station-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  border-bottom:1px solid var(--rule);padding-bottom:10px;margin-bottom:12px}
+.sigil{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(21px,4.6vw,30px);margin:3px 0 0;font-weight:800;letter-spacing:.02em;text-wrap:balance}
+.clock{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock b{display:block;font-size:15px;color:var(--ink);font-weight:700}
+
+/* ---------- doom meter (the thesis) ---------- */
+.verdict{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.score{font-family:var(--mono);font-size:clamp(44px,11vw,64px);font-weight:700;line-height:.95;font-variant-numeric:tabular-nums}
+.score small{font-size:.36em;color:var(--muted);font-weight:400}
+.verdict-text{font-size:clamp(15px,3.2vw,19px);font-weight:700;flex:1 1 200px}
+.verdict-sub{font-size:12.5px;color:var(--muted);margin-top:1px;font-weight:400}
+.meter{position:relative;height:16px;background:var(--surface2);border:1px solid var(--rule);overflow:hidden}
+.meter-fill{position:absolute;inset:0 auto 0 0;width:0;transition:width .8s cubic-bezier(.2,.7,.3,1)}
+.meter-ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.bands{display:flex;gap:0;margin-top:9px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+.band{flex:1;text-align:center;padding:3px 2px;border:1px solid var(--rule);border-right:none;color:var(--muted)}
+.band:last-child{border-right:1px solid var(--rule)}
+.band[data-on="1"]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:700}
+
+/* ---------- instrument grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(272px,1fr));gap:11px}
+.card{border:1px solid var(--rule);background:var(--surface);border-left:5px solid var(--dead);padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.card[data-s="ok"]{border-left-color:var(--ok)}
+.card[data-s="warn"]{border-left-color:var(--warn)}
+.card[data-s="crit"]{border-left-color:var(--crit)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:2px;background:var(--dead-bg);color:var(--dead);white-space:nowrap;font-weight:700}
+.card[data-s="ok"] .pill{background:var(--ok-bg);color:var(--ok)}
+.card[data-s="warn"] .pill{background:var(--warn-bg);color:var(--warn)}
+.card[data-s="crit"] .pill{background:var(--crit-bg);color:var(--crit)}
+.readout{font-family:var(--mono);font-size:31px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.readout .u{font-size:.42em;color:var(--muted);font-weight:400;letter-spacing:0}
+.detail{font-size:12.5px;color:var(--muted);margin:0}
+.detail b{color:var(--ink);font-weight:600}
+.quip{font-size:12.5px;border-top:1px dashed var(--rule);padding-top:6px;margin-top:auto;color:var(--ink)}
+.spark{display:flex;align-items:flex-end;gap:1.5px;height:26px}
+.spark i{flex:1;background:var(--slate);opacity:.5;min-height:1px}
+.spark i.hot{background:var(--warn);opacity:1}
+.spark i.now{opacity:1;background:var(--ink)}
+.rows{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.rows div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--rule);padding-bottom:2px}
+.rows span:last-child{color:var(--muted);text-align:right;flex-shrink:0}
+.rows em{font-style:normal;color:var(--crit);font-weight:700}
+
+/* ---------- 30 天歷史 ---------- */
+.history{border:1px solid var(--rule);background:var(--surface);padding:13px 15px;margin-top:12px}
+.history-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.history-head h2{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);margin:0;font-weight:400}
+.history-stat{font-family:var(--mono);font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.history-stat b{color:var(--ink)}
+.chart{width:100%;height:auto;display:block;margin:8px 0 2px}
+.chart .grid-line{stroke:var(--rule);stroke-width:1}
+.chart .area{fill:var(--slate);opacity:.14}
+.chart .line{fill:none;stroke:var(--slate);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.chart .dot-today{fill:var(--warn);stroke:var(--surface);stroke-width:2}
+.chart .dot-peak{fill:none;stroke:var(--crit);stroke-width:1.8}
+.chart .lab{font-family:var(--mono);font-size:9.5px;fill:var(--muted)}
+.chart .lab-peak{font-family:var(--mono);font-size:9.5px;fill:var(--crit);font-weight:700}
+.chart-x{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.history-note{font-size:11.5px;color:var(--muted);margin:8px 0 0;border-top:1px dashed var(--rule);padding-top:7px}
+.history-loading{font-family:var(--mono);font-size:11.5px;color:var(--muted);padding:34px 0;text-align:center}
+
+/* ---------- 廣告位（網頁 AdSense／原生 AdMob 共用） ---------- */
+.adslot{margin-top:12px;min-height:0}
+.adslot:empty{display:none}
+.adslot .ad-label{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);display:block;margin-bottom:3px}
+.adslot .ad-box{border:1px dashed var(--rule);background:var(--surface);min-height:58px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+/* 原生 App 殼：AdMob 橫幅由原生層覆蓋在底部，這裡把內容往上推免得被蓋住 */
+body.native-shell{padding-bottom:64px}
+body.native-shell .adslot{display:none}
+
+/* ---------- formula + footer ---------- */
+details{border:1px solid var(--rule);background:var(--surface);margin-top:14px;padding:10px 14px}
+summary{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+summary:hover{color:var(--ink)}
+.formula{margin-top:10px;font-size:13px}
+.formula table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.formula th,.formula td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--rule)}
+.formula th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.formula td:last-child,.formula th:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;
+  border-top:2px solid var(--ink);padding-top:10px}
+button{font-family:var(--sans);font-weight:700;font-size:13px;background:var(--ink);color:var(--paper);
+  border:none;padding:9px 18px;cursor:pointer;letter-spacing:.02em}
+button:hover{opacity:.85}
+button:active{transform:translateY(1px)}
+button[disabled]{opacity:.45;cursor:wait}
+footer{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.7}
+footer code{font-family:var(--mono);font-size:11px}
+.note{font-size:11.5px;color:var(--muted);margin-top:8px;padding:8px 12px;border-left:3px solid var(--rule);background:var(--surface)}
+@media (max-width:520px){ .bands{font-size:8.5px} .band{padding:3px 1px} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="station">
+    <div class="station-top">
+      <div>
+        <div class="sigil">地球狀態監測站 · 公開資料即時彙整</div>
+        <h1>今天地球還好嗎？</h1>
+      </div>
+      <div class="clock">
+        <b id="clock">--:--:--</b>
+        <span id="stamp">尚未更新</span>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="score" id="score">--<small>/100</small></div>
+      <div class="verdict-text">
+        <div id="verdictText">正在讀取地球狀態…</div>
+        <div class="verdict-sub" id="verdictSub">同時詢問六個公開資料源</div>
+      </div>
+    </div>
+    <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-ticks"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+    <div class="bands" id="bands">
+      <div class="band" data-b="0">很無聊</div>
+      <div class="band" data-b="1">正常</div>
+      <div class="band" data-b="2">有點事</div>
+      <div class="band" data-b="3">不太妙</div>
+      <div class="band" data-b="4">看窗外</div>
+    </div>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="card" data-s="load" id="c-quake">
+      <div class="card-head"><span class="card-label">01 · 地殼活動</span><span class="pill" id="p-quake">讀取中</span></div>
+      <div class="readout" id="r-quake">--<span class="u"> 起</span></div>
+      <p class="detail" id="d-quake">過去 24 小時全球地震</p>
+      <div class="rows" id="list-quake"></div>
+      <div class="quip" id="q-quake">　</div>
+    </div>
+
+    <div class="card" data-s="load" id="c-kp">
+      <div class="card-head"><span class="card-label">02 · 地磁風暴</span><span class="pill" id="p-kp">讀取中</span></div>
+      <div class="readout" id="r-kp">--<span class="u"> Kp</span></div>
+      <p class="detail" id="d-kp">行星際地磁擾動指數（0–9）</p>
+      <div class="spark" id="spark-kp"></div>
+      <div class="quip" id="q-kp">　</div>
+    </div>
+
+    <div class="card" data-s="load" id="c-flare">
+      <div class="card-head"><span class="card-label">03 · 太陽閃焰</span><span class="pill" id="p-flare">讀取中</span></div>
+      <div class="readout" id="r-flare">--</div>
+      <p class="detail" id="d-flare">GOES 衛星 X 射線通量等級</p>
+      <div class="quip" id="q-flare">　</div>
+    </div>
+
+    <div class="card" data-s="load" id="c-fng">
+      <div class="card-head"><span class="card-label">04 · 市場情緒</span><span class="pill" id="p-fng">讀取中</span></div>
+      <div class="readout" id="r-fng">--<span class="u">/100</span></div>
+      <p class="detail" id="d-fng">加密貨幣恐懼與貪婪指數</p>
+      <div class="quip" id="q-fng">　</div>
+    </div>
+
+    <div class="card" data-s="load" id="c-iss">
+      <div class="card-head"><span class="card-label">05 · 文明存續信號</span><span class="pill" id="p-iss">讀取中</span></div>
+      <div class="readout" id="r-iss">--</div>
+      <p class="detail" id="d-iss">國際太空站即時位置</p>
+      <div class="quip" id="q-iss">　</div>
+    </div>
+
+    <div class="card" data-s="load" id="c-covid">
+      <div class="card-head"><span class="card-label">06 · 疫情殘影</span><span class="pill" id="p-covid">讀取中</span></div>
+      <div class="readout" id="r-covid">--</div>
+      <p class="detail" id="d-covid">COVID-19 全球累計統計</p>
+      <div class="quip" id="q-covid">　</div>
+    </div>
+  </div>
+
+  <section class="history">
+    <div class="history-head">
+      <h2>最近 30 天地球心情</h2>
+      <span class="history-stat" id="histStat"></span>
+    </div>
+    <div id="histBody"><div class="history-loading">讀取 30 天歷史資料…</div></div>
+  </section>
+
+  <div class="adslot" id="adslot"></div>
+
+  <details>
+    <summary>末日指數是怎麼算出來的？（點開看公式）</summary>
+    <div class="formula">
+      <p style="margin:0 0 4px">分數不是隨便給的，是把六個即時訊號各自換算成風險點數後相加。滿分 100，越高代表「今天地球越熱鬧」。</p>
+      <table>
+        <thead><tr><th>訊號</th><th>換算方式</th><th>本次得點</th></tr></thead>
+        <tbody id="formulaBody">
+          <tr><td colspan="3" style="color:var(--muted)">計算中…</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px">這是一個半開玩笑的專案，<b>不是災害預警系統</b>。地震與疫情數字背後是真實的人，我們只做中性呈現、不加戲。真的要防災請以中央氣象署、各國官方公告為準。</p>
+    </div>
+  </details>
+
+  <div class="bar">
+    <button id="refresh">重新讀取</button>
+    <span class="sigil" id="auto">每 60 秒自動更新</span>
+  </div>
+
+  <footer>
+    資料來源（全部免金鑰、瀏覽器直連）：
+    <code>USGS 地震目錄</code> ·
+    <code>NOAA SWPC 地磁 Kp</code> ·
+    <code>NOAA GOES 太陽 X 射線</code> ·
+    <code>Alternative.me 恐懼貪婪指數</code> ·
+    <code>wheretheiss.at 太空站軌道</code> ·
+    <code>disease.sh 疫情統計</code>
+    <br>任一資料源掛掉時該面板會顯示「訊號中斷」並退出計分，不會編造數字。
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- 資料源 ---------------- */
+/* ---------------- 可調設定 ---------------- */
+/* 廣告：網頁版用 AdSense，填入 ID 才會顯示；留空＝完全不渲染，不會有破圖。
+   原生 App（Capacitor）版本的 AdMob 橫幅由原生層繪製，這裡只負責預留空間。 */
+var AD = {
+  adsenseClient: '',   // 例：'ca-pub-1234567890123456'
+  adsenseSlot:   ''    // 例：'1234567890'
+};
+
+/* 地震計分基準：USGS 近 30 日實測 M4.5+ 日均（2026-07 實測 18.5，區間 11–35） */
+var QUAKE_BASELINE = 18.5;
+
+var SRC = {
+  quake: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson',
+  quakeMonth: 'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson',
+  fngMonth: 'https://api.alternative.me/fng/?limit=30',
+  kp:    'https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json',
+  flare: 'https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json',
+  fng:   'https://api.alternative.me/fng/?limit=1',
+  iss:   'https://api.wheretheiss.at/v1/satellites/25544',
+  covid: 'https://disease.sh/v3/covid-19/all'
+};
+
+var $ = function(id){ return document.getElementById(id); };
+var nf = function(n){ return (n||0).toLocaleString('zh-TW'); };
+
+/* 狀態與評語一律由同一個等級推導，避免「紅燈卻說一切正常」的矛盾 */
+var STATES = ['ok','warn','crit'];
+function band(v, warnAt, critAt){ return v >= critAt ? 2 : v >= warnAt ? 1 : 0; }
+function apply(key, lv, pills, quips){
+  setCard(key, STATES[lv], pills[lv]);
+  $('q-'+key).textContent = quips[lv];
+  return lv;
+}
+
+function setCard(key, state, pillText){
+  var c = $('c-'+key); if(c) c.setAttribute('data-s', state);
+  var p = $('p-'+key); if(p) p.textContent = pillText;
+}
+function offline(key, label){
+  setCard(key, 'load', '訊號中斷');
+  $('r-'+key).textContent = '—';
+  $('q-'+key).textContent = label + '暫時連不上，本次不列入計分。';
+}
+function getJSON(url){
+  return fetch(url, {cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  });
+}
+
+/* ---------------- 各面板 ---------------- */
+// 01 地震：以 M4.5+ 數量與最大規模計分（上限 25）
+function renderQuake(d){
+  var f = (d && d.features) || [];
+  var mags = f.map(function(x){ return x.properties.mag || 0; });
+  var big = f.filter(function(x){ return (x.properties.mag||0) >= 4.5; });
+  var max = mags.length ? Math.max.apply(null, mags) : 0;
+
+  $('r-quake').innerHTML = nf(f.length) + '<span class="u"> 起</span>';
+  $('d-quake').innerHTML = '過去 24 小時全球地震 · 規模 4.5 以上 <b>' + big.length + '</b> 起 · 最大 <b>M' + max.toFixed(1) + '</b>';
+
+  var top = f.slice().sort(function(a,b){ return (b.properties.mag||0)-(a.properties.mag||0); }).slice(0,3);
+  $('list-quake').innerHTML = top.map(function(x){
+    var m = (x.properties.mag||0).toFixed(1);
+    var place = (x.properties.place||'不明位置').replace(/^\d+\s*km\s+/i,'');
+    var hot = (x.properties.mag||0) >= 5.5 ? '<em>M'+m+'</em>' : 'M'+m;
+    return '<div><span>'+hot+'</span><span>'+place.slice(0,26)+'</span></div>';
+  }).join('');
+
+  /* 校準：實測 USGS 近 30 日 M4.5+ 日均 18.5 起（11–35），以 18.5 為中間值，加倍才滿格 */
+  var countPts = Math.min(12, (big.length / QUAKE_BASELINE) * 6);
+  var magPts = max >= 8 ? 13 : max >= 7 ? 11 : max >= 6.5 ? 8 : max >= 6 ? 6 : max >= 5 ? 2 : 0;
+  var pts = Math.min(25, countPts + magPts);
+
+  var lv = apply('quake', band(pts, 10, 17),
+    ['平常', '有顯著事件', '活躍'],
+    ['地球在正常地呼吸。',
+     '有幾起有感規模，但以全球日常來說仍在範圍內。',
+     '今天地殼確實忙碌，數字背後是真實的人。']);
+  return { pts: pts, label: 'M4.5+ ' + big.length + ' 起（實測日均 ' + QUAKE_BASELINE + '），最大 M' + max.toFixed(1) };
+}
+
+// 02 地磁 Kp：0-9 → 上限 20
+function renderKp(arr){
+  var rows = (arr||[]).filter(function(x){ return x && typeof x.Kp !== 'undefined'; });
+  if(!rows.length) throw new Error('no kp rows');
+  var last = rows[rows.length-1];
+  var kp = Number(last.Kp) || 0;
+
+  $('r-kp').innerHTML = kp.toFixed(2).replace(/\.00$/,'') + '<span class="u"> Kp</span>';
+  var desc = kp >= 7 ? '強烈地磁暴' : kp >= 5 ? '地磁暴等級' : kp >= 4 ? '活躍' : '寧靜';
+  $('d-kp').innerHTML = '行星際地磁擾動指數（0–9）· 目前 <b>' + desc + '</b>';
+
+  var hist = rows.slice(-24);
+  $('spark-kp').innerHTML = hist.map(function(r,i){
+    var v = Number(r.Kp)||0;
+    var cls = i===hist.length-1 ? 'now' : (v>=5 ? 'hot' : '');
+    return '<i class="'+cls+'" style="height:'+Math.max(4, v/9*100)+'%" title="Kp '+v+'"></i>';
+  }).join('');
+
+  var pts = Math.min(20, (kp/9) * 20 * (kp>=5 ? 1.35 : 1));
+  apply('kp', band(kp, 4, 6),
+    ['寧靜', '活躍', '地磁暴'],
+    ['磁場穩定，指南針可以放心用。',
+     '地球磁場今天有點躁動。',
+     '高緯度可能看得到極光，順便干擾一下 GPS。']);
+  return { pts: pts, label: 'Kp ' + kp + '（' + desc + '）' };
+}
+
+// 03 太陽閃焰：A/B/C/M/X → 上限 15
+function renderFlare(arr){
+  var o = (arr && arr[0]) || null;
+  if(!o) throw new Error('no flare');
+  var cls = o.current_class || o.max_class || '—';
+  var letter = String(cls).charAt(0).toUpperCase();
+  var scale = { A:1, B:2, C:5, M:11, X:15 };
+  var pts = scale[letter] || 0;
+
+  $('r-flare').textContent = cls;
+  var names = { A:'極微弱', B:'微弱', C:'小型', M:'中型', X:'強烈' };
+  $('d-flare').innerHTML = 'GOES 衛星 X 射線通量等級 · <b>' + (names[letter]||'未知') + '閃焰</b>' +
+    (o.max_class ? ' · 今日最大 ' + o.max_class : '');
+
+  apply('flare', band(pts, 5, 11),
+    ['安靜', '有活動', '強閃焰'],
+    ['太陽今天很乖。',
+     '太陽有點小動作，日常等級的閃焰。',
+     '太陽今天心情很差，無線電與衛星可能受影響。']);
+  return { pts: pts, label: '等級 ' + cls };
+}
+
+// 04 恐懼貪婪：越恐懼分數越高 → 上限 20
+function renderFng(d){
+  var o = d && d.data && d.data[0];
+  if(!o) throw new Error('no fng');
+  var v = Number(o.value) || 0;
+  var cn = { 'Extreme Fear':'極度恐懼','Fear':'恐懼','Neutral':'中性','Greed':'貪婪','Extreme Greed':'極度貪婪' };
+  var label = cn[o.value_classification] || o.value_classification;
+
+  $('r-fng').innerHTML = v + '<span class="u">/100</span>';
+  $('d-fng').innerHTML = '加密貨幣恐懼與貪婪指數 · 目前 <b>' + label + '</b>（0＝極恐慌）';
+
+  var pts = ((100 - v) / 100) * 20;
+  var calm = v >= 75 ? '大家都很貪婪，歷史上這種時候特別值得冷靜。' : '市場情緒還算平穩。';
+  apply('fng', band(100 - v, 55, 75),
+    [label, label, label],
+    [calm,
+     '市場明顯偏向恐懼那一側。',
+     '市場正在瑟瑟發抖。這裡只呈現指數，不構成任何投資建議。']);
+  return { pts: pts, label: v + '（' + label + '）' };
+}
+
+// 05 ISS：文明存續信號，在線反而「減分」
+function renderIss(d){
+  if(!d || typeof d.latitude === 'undefined') throw new Error('no iss');
+  var lat = d.latitude, lon = d.longitude;
+  var ns = lat >= 0 ? 'N' : 'S', ew = lon >= 0 ? 'E' : 'W';
+
+  $('r-iss').style.fontSize = '25px';
+  $('r-iss').textContent = Math.abs(lat).toFixed(1) + '°' + ns + '  ' + Math.abs(lon).toFixed(1) + '°' + ew;
+  $('d-iss').innerHTML = '高度 <b>' + Math.round(d.altitude) + ' km</b> · 時速 <b>' +
+    nf(Math.round(d.velocity)) + ' km/h</b> · ' + (d.visibility === 'daylight' ? '日照區' : '地球陰影中');
+
+  setCard('iss', 'ok', '在軌運行');
+  $('q-iss').textContent = '太空站還在天上繞，代表人類文明今天照常營業。（減 5 分）';
+  return { pts: -5, label: '在軌運行（文明加成 −5）' };
+}
+
+// 06 疫情：只用累計/現存，不用已停更的「今日」
+function renderCovid(d){
+  if(!d || !d.cases) throw new Error('no covid');
+  var active = d.active || 0;
+
+  $('r-covid').innerHTML = (active/1e6).toFixed(1) + '<span class="u"> 百萬現存</span>';
+  $('d-covid').innerHTML = '累計確診 <b>' + (d.cases/1e8).toFixed(1) + ' 億</b> · 重症 <b>' +
+    nf(d.critical) + '</b> · 影響 <b>' + d.affectedCountries + '</b> 國';
+
+  var pts = Math.min(10, active / 4e6);
+  apply('covid', band(pts, 7, 9.5),
+    ['已平緩', '仍有量體', '通報上升'],
+    ['全球每日新增通報早已進入平緩期，這格留著當歷史刻度。',
+     '累計量體仍大，但每日新增已趨於平緩。',
+     '現存病例數偏高，請以各國衛生單位公告為準。']);
+  return { pts: pts, label: '現存 ' + (active/1e6).toFixed(1) + ' 百萬例' };
+}
+
+/* ---------------- 總分與判詞 ---------------- */
+var BANDS = [
+  { max:20, text:'地球今天很無聊', sub:'沒什麼特別的事，這是好消息。' },
+  { max:40, text:'一切正常，可以繼續上班', sub:'背景雜訊等級的世界末日。' },
+  { max:60, text:'有點事，但還輪不到你擔心', sub:'幾個儀表在動，都在可接受範圍。' },
+  { max:80, text:'今天不太適合出門', sub:'多個訊號同時亮起來了。' },
+  { max:101, text:'建議看一下窗外', sub:'儀表板很熱鬧，但你大概還是安全的。' }
+];
+
+function paint(total, parts, okCount){
+  var pct = Math.max(0, Math.min(100, total));
+  var missing = parts.length - okCount;
+  $('score').innerHTML = Math.round(pct) + '<small>/100</small>';
+  $('meterFill').style.width = pct + '%';
+
+  var idx = 0;
+  for(var i=0;i<BANDS.length;i++){ if(pct < BANDS[i].max){ idx = i; break; } }
+  var color = idx <= 1 ? 'var(--ok)' : idx === 2 ? 'var(--warn)' : 'var(--crit)';
+  $('meterFill').style.background = color;
+  $('score').style.color = color;
+  /* 少了資料不等於安全：訊號中斷時明講分數不完整，不讓低分被誤讀成平安 */
+  if(missing > 0){
+    $('verdictText').textContent = '資料不完整，無法判斷';
+    $('verdictSub').textContent = missing + ' 個訊號中斷，目前分數只反映還連得上的 ' + okCount + ' 個來源。';
+    $('score').style.color = 'var(--muted)';
+    $('meterFill').style.background = 'var(--dead)';
+  } else {
+    $('verdictText').textContent = BANDS[idx].text;
+    $('verdictSub').textContent = BANDS[idx].sub;
+  }
+
+  var bands = document.querySelectorAll('.band');
+  for(var b=0;b<bands.length;b++) bands[b].setAttribute('data-on', b===idx ? '1' : '0');
+
+  $('formulaBody').innerHTML = parts.map(function(p){
+    return '<tr><td>'+p.name+'</td><td style="color:var(--muted)">'+p.label+'</td><td>'+
+      (p.pts>=0?'+':'') + p.pts.toFixed(1)+'</td></tr>';
+  }).join('') + '<tr><td colspan="2" style="font-weight:700">合計</td><td style="font-weight:700">'+
+    Math.round(pct)+'</td></tr>';
+}
+
+/* ---------------- 最近 30 天歷史 ----------------
+   只有「地震」與「市場情緒」有公開的每日歷史可回溯，其餘四項僅提供當下值。
+   因此曲線是這兩項的合成指數（滿分 45 換算成 100），與頂部六項即時指數不同尺規，
+   但 30 天之間彼此可比較。不含今日，因為今天的地震資料還在累積。 */
+function dayKey(ms){ return new Date(ms).toISOString().slice(0,10); }
+
+function buildHistory(quakeGeo, fngData){
+  var qDay = {};
+  (quakeGeo.features||[]).forEach(function(x){
+    var k = dayKey(x.properties.time), m = x.properties.mag || 0;
+    if(!qDay[k]) qDay[k] = { n:0, max:0 };
+    qDay[k].n++;
+    if(m > qDay[k].max) qDay[k].max = m;
+  });
+
+  var fDay = {};
+  ((fngData && fngData.data) || []).forEach(function(x){
+    fDay[dayKey(Number(x.timestamp) * 1000)] = Number(x.value) || 0;
+  });
+
+  var days = [], today = new Date();
+  for(var i = 30; i >= 1; i--){
+    var d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i));
+    var k = d.toISOString().slice(0,10);
+    var q = qDay[k], f = fDay[k];
+    if(!q && typeof f === 'undefined') continue;
+
+    var n = q ? q.n : 0, mx = q ? q.max : 0;
+    var magPts = mx >= 8 ? 13 : mx >= 7 ? 11 : mx >= 6.5 ? 8 : mx >= 6 ? 6 : mx >= 5 ? 2 : 0;
+    var qPts = Math.min(25, Math.min(12, (n / QUAKE_BASELINE) * 6) + magPts);
+    var fPts = typeof f === 'undefined' ? 0 : ((100 - f) / 100) * 20;
+    var avail = 25 + (typeof f === 'undefined' ? 0 : 20);
+
+    days.push({ key:k, label:k.slice(5).replace('-','/'), n:n, max:mx,
+                score: Math.round((qPts + fPts) / avail * 100) });
+  }
+  return days;
+}
+
+function drawHistory(days){
+  if(days.length < 5){
+    $('histBody').innerHTML = '<div class="history-loading">歷史資料不足，無法繪製曲線。</div>';
+    return;
+  }
+  var W = 600, H = 130, L = 26, R = 594, T = 12, B = 108;
+  var n = days.length;
+  var x = function(i){ return L + (i / (n - 1)) * (R - L); };
+  var y = function(s){ return B - (s / 100) * (B - T); };
+
+  var peak = days.reduce(function(a,b){ return b.score > a.score ? b : a; }, days[0]);
+  var avg = days.reduce(function(s,d){ return s + d.score; }, 0) / n;
+  var last = days[n-1];
+
+  var pts = days.map(function(d,i){ return x(i).toFixed(1) + ',' + y(d.score).toFixed(1); }).join(' ');
+  var area = L + ',' + B + ' ' + pts + ' ' + R + ',' + B;
+
+  var gridY = [0, 25, 50, 75, 100].map(function(v){
+    return '<line class="grid-line" x1="' + L + '" y1="' + y(v) + '" x2="' + R + '" y2="' + y(v) + '"/>' +
+           '<text class="lab" x="0" y="' + (y(v) + 3) + '">' + v + '</text>';
+  }).join('');
+
+  var pi = days.indexOf(peak);
+  var peakMark = '<circle class="dot-peak" cx="' + x(pi) + '" cy="' + y(peak.score) + '" r="4.5"/>' +
+    '<text class="lab-peak" x="' + Math.min(x(pi), R - 52) + '" y="' + Math.max(y(peak.score) - 8, 10) + '">' +
+    peak.label + ' · ' + peak.score + '</text>';
+
+  $('histBody').innerHTML =
+    '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
+    'aria-label="最近 ' + n + ' 天回溯指數曲線，平均 ' + Math.round(avg) + '，最高 ' + peak.score + ' 於 ' + peak.label + '">' +
+      gridY +
+      '<polygon class="area" points="' + area + '"/>' +
+      '<polyline class="line" points="' + pts + '"/>' +
+      peakMark +
+      '<circle class="dot-today" cx="' + x(n-1) + '" cy="' + y(last.score) + '" r="4"/>' +
+    '</svg>' +
+    '<div class="chart-x"><span>' + days[0].label + '</span>' +
+      '<span>' + days[Math.floor(n/2)].label + '</span><span>' + last.label + '</span></div>' +
+    '<p class="history-note">曲線＝<b>地震＋市場情緒</b>兩項的合成指數（這兩項才有公開的每日歷史）。' +
+      '其餘四項只提供當下數值，無法回溯，因此與頂部的六項即時指數<b>不是同一把尺</b>，但 30 天之間可以互相比較。' +
+      '不含今日：今天的地震資料還在累積中。</p>';
+
+  $('histStat').innerHTML = '30 日平均 <b>' + Math.round(avg) + '</b> · 最高 <b>' + peak.score +
+    '</b>（' + peak.label + '） · 最低 <b>' + days.reduce(function(a,b){ return Math.min(a,b.score); }, 100) + '</b>';
+}
+
+function loadHistory(){
+  Promise.all([ getJSON(SRC.quakeMonth), getJSON(SRC.fngMonth) ])
+    .then(function(r){ drawHistory(buildHistory(r[0], r[1])); })
+    .catch(function(){
+      $('histBody').innerHTML = '<div class="history-loading">歷史資料源暫時連不上，稍後重新讀取即可。</div>';
+      $('histStat').textContent = '';
+    });
+}
+
+/* ---------------- 廣告位 ----------------
+   AdMob 只適用於原生 App（由原生層繪製橫幅），網頁版對應的產品是 AdSense。
+   兩者共用這個位置：原生殼偵測到就讓出底部空間，網頁則在填入 ID 後插入 AdSense。 */
+function initAds(){
+  if(window.Capacitor || window.cordova){
+    document.body.classList.add('native-shell');   // AdMob 橫幅由原生層蓋在底部
+    return;
+  }
+  if(!AD.adsenseClient || !AD.adsenseSlot) return; // 沒設定就完全不渲染，避免空框
+
+  var host = $('adslot');
+  host.innerHTML = '<span class="ad-label">廣告</span>' +
+    '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD.adsenseClient +
+    '" data-ad-slot="' + AD.adsenseSlot + '" data-ad-format="horizontal" data-full-width-responsive="true"></ins>';
+
+  var s = document.createElement('script');
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + AD.adsenseClient;
+  s.onload = function(){ (window.adsbygoogle = window.adsbygoogle || []).push({}); };
+  document.head.appendChild(s);
+}
+
+/* ---------------- 主流程 ---------------- */
+var JOBS = [
+  { key:'quake', name:'地殼活動', url:SRC.quake, fn:renderQuake, label:'地震資料' },
+  { key:'kp',    name:'地磁風暴', url:SRC.kp,    fn:renderKp,    label:'地磁資料' },
+  { key:'flare', name:'太陽閃焰', url:SRC.flare, fn:renderFlare, label:'太陽觀測' },
+  { key:'fng',   name:'市場情緒', url:SRC.fng,   fn:renderFng,   label:'市場指數' },
+  { key:'iss',   name:'文明存續', url:SRC.iss,   fn:renderIss,   label:'太空站定位' },
+  { key:'covid', name:'疫情殘影', url:SRC.covid, fn:renderCovid, label:'疫情統計' }
+];
+
+function refresh(){
+  var btn = $('refresh');
+  btn.disabled = true; btn.textContent = '讀取中…';
+
+  Promise.all(JOBS.map(function(j){
+    return getJSON(j.url).then(function(d){
+      try { var r = j.fn(d); return { name:j.name, pts:r.pts, label:r.label, ok:true }; }
+      catch(e){ offline(j.key, j.label); return { name:j.name, pts:0, label:'資料格式異常，不計分', ok:false }; }
+    }).catch(function(){
+      offline(j.key, j.label);
+      return { name:j.name, pts:0, label:'訊號中斷，不計分', ok:false };
+    });
+  })).then(function(parts){
+    var total = parts.reduce(function(s,p){ return s + p.pts; }, 0);
+    var n = parts.filter(function(p){ return p.ok; }).length;
+    paint(total, parts, n);
+    var t = new Date();
+    $('stamp').textContent = '更新於 ' + t.toTimeString().slice(0,8) + '（' + n + '/6 訊號正常）';
+    btn.disabled = false; btn.textContent = '重新讀取';
+  });
+}
+
+function tick(){
+  var d = new Date();
+  $('clock').textContent = d.toTimeString().slice(0,8);
+}
+setInterval(tick, 1000); tick();
+
+$('refresh').addEventListener('click', function(){ refresh(); loadHistory(); });
+setInterval(refresh, 60000);
+initAds();
+refresh();
+loadHistory();
+})();
+</script>
+</body>
+</html>
