@@ -1,5 +1,8 @@
 # 今天地球還好嗎 — 末日儀表板
 
+**🌍 線上版：https://hankhuang0516.github.io/doomsday-dashboard/**
+**📡 小工具端點：https://hankhuang0516.github.io/doomsday-dashboard/api/score.json**
+
 公式 **#100**（`USGS × disease.sh × Open Notify × 恐懼貪婪指數`）的實作，資料源擴充為 6 個。
 把六個即時公開訊號換算成一個 0–100 的末日指數，附 30 天歷史曲線與桌面小工具。
 
@@ -28,7 +31,20 @@ open public/index.html
 npx wrangler pages dev public
 ```
 
-## 部署到 Cloudflare Pages
+## 部署（目前用 GitHub Pages，已上線）
+
+推到 `main` 就會自動部署；`.github/workflows/deploy.yml` 另有每 30 分鐘的排程，
+重新計算 `score.json` 並重新部署，讓桌面小工具有新鮮資料可抓。
+
+```bash
+git push origin main          # 觸發部署
+```
+
+⚠️ **GitHub 排程不保證準時**，尖峰時可能延遲 5–20 分鐘；且倉庫連續 60 天無活動時
+GitHub 會自動停用排程 workflow。要真正即時的分數就改用下面的 Cloudflare Pages
+（`/api/score` 是每次請求即時計算）。
+
+## 部署到 Cloudflare Pages（替代方案，端點更即時）
 
 需要你本人登入（OAuth 會開瀏覽器，我沒有你的憑證）：
 

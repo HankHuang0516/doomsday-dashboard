@@ -28,7 +28,7 @@ Widget 只做一件事：抓 `GET /api/score`，把結果畫出來。
 ### 端點回應
 
 ```bash
-curl https://doomsday-dashboard.pages.dev/api/score
+curl https://hankhuang0516.github.io/doomsday-dashboard/api/score.json
 ```
 ```json
 {
@@ -111,7 +111,7 @@ struct DoomEntry: TimelineEntry {
 
 struct Provider: TimelineProvider {
     func getTimeline(in ctx: Context, completion: @escaping (Timeline<DoomEntry>) -> Void) {
-        let url = URL(string: "https://doomsday-dashboard.pages.dev/api/score")!
+        let url = URL(string: "https://hankhuang0516.github.io/doomsday-dashboard/api/score.json")!
         URLSession.shared.dataTask(with: url) { data, _, _ in
             let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
             let entry = DoomEntry(

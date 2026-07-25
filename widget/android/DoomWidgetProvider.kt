@@ -22,8 +22,10 @@ import java.net.URL
 class DoomWidgetProvider : AppWidgetProvider() {
 
     companion object {
-        // ⚠️ 部署完成後改成你的實際網域
-        private const val ENDPOINT = "https://doomsday-dashboard.pages.dev/api/score"
+        // GitHub Pages 是靜態主機，分數由 Actions 每 30 分鐘算好寫成 score.json。
+        // 若之後改部署到 Cloudflare Pages，換成 .../api/score（即時計算，更新更快）即可。
+        private const val ENDPOINT =
+            "https://hankhuang0516.github.io/doomsday-dashboard/api/score.json"
         const val ACTION_REFRESH = "com.hank.doomsday.widget.REFRESH"
     }
 
