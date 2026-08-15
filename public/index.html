@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>今天地球還好嗎 — 末日儀表板</title>
 <meta name="description" content="半開玩笑的地球狀態總覽：地震、地磁風暴、太陽閃焰、國際太空站、市場恐慌。資料全部即時、來自公開來源。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231F1D18'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23B07213' stroke-width='2.5'/%3E%3Cpath d='M4 16h24' stroke='%23B07213' stroke-width='2.5'/%3E%3C/svg%3E">
@@ -48,7 +48,11 @@
 *{box-sizing:border-box}
 html{background:var(--paper)}
 body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
-.wrap{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+.wrap{max-width:960px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top, 0px) + 18px)
+    calc(env(safe-area-inset-right, 0px) + 16px)
+    calc(env(safe-area-inset-bottom, 0px) + 60px)
+    calc(env(safe-area-inset-left, 0px) + 16px)}
 :focus-visible{outline:2px solid var(--slate);outline-offset:2px}
 
 /* ---------- station header ---------- */
@@ -59,6 +63,10 @@ body{margin:0;font-family:var(--sans);color:var(--ink);line-height:1.5;-webkit-f
 h1{font-size:clamp(21px,4.6vw,30px);margin:3px 0 0;font-weight:800;letter-spacing:.02em;text-wrap:balance}
 .clock{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .clock b{display:block;font-size:15px;color:var(--ink);font-weight:700}
+.station-actions{display:flex;align-items:flex-start;gap:10px;margin-left:auto}
+.lang-toggle{font-family:var(--mono);font-size:10px;line-height:1;background:transparent;color:var(--muted);
+  border:1px solid var(--rule);padding:7px 8px;letter-spacing:.08em;white-space:nowrap}
+.lang-toggle:hover{color:var(--ink);border-color:var(--ink);opacity:1}
 
 /* ---------- doom meter (the thesis) ---------- */
 .verdict{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -130,6 +138,17 @@ h1{font-size:clamp(21px,4.6vw,30px);margin:3px 0 0;font-weight:800;letter-spacin
 body.native-shell{padding-bottom:64px}
 body.native-shell .adslot{display:none}
 
+/* ---------- government-source disclosure ---------- */
+.source-disclosure{margin:14px 0;border:2px solid var(--ink);background:var(--surface);padding:14px 16px;font-size:12.5px}
+.source-disclosure h2{font-size:15px;line-height:1.3;margin:3px 0 7px}
+.source-disclosure p{margin:6px 0}
+.source-disclosure ul{margin:7px 0;padding-left:20px}
+.source-disclosure li{margin:5px 0}
+.source-disclosure a{color:var(--slate);overflow-wrap:anywhere}
+.source-kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--crit);font-weight:700}
+.source-url{font-family:var(--mono);font-size:10.5px}
+.source-safety{border-top:1px solid var(--rule);padding-top:8px!important;color:var(--muted)}
+
 /* ---------- formula + footer ---------- */
 details{border:1px solid var(--rule);background:var(--surface);margin-top:14px;padding:10px 14px}
 summary{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);cursor:pointer}
@@ -162,9 +181,12 @@ footer code{font-family:var(--mono);font-size:11px}
         <div class="sigil">地球狀態監測站 · 公開資料即時彙整</div>
         <h1>今天地球還好嗎？</h1>
       </div>
-      <div class="clock">
-        <b id="clock">--:--:--</b>
-        <span id="stamp">尚未更新</span>
+      <div class="station-actions">
+        <button id="languageToggle" class="lang-toggle" type="button" aria-label="Switch language">EN</button>
+        <div class="clock">
+          <b id="clock">--:--:--</b>
+          <span id="stamp">尚未更新</span>
+        </div>
       </div>
     </div>
 
@@ -185,6 +207,21 @@ footer code{font-family:var(--mono);font-size:11px}
       <div class="band" data-b="4">看窗外</div>
     </div>
   </div>
+
+  <section class="source-disclosure" id="sourceDisclosure" aria-labelledby="sourceDisclosureTitle">
+    <div class="source-kicker">非政府官方 APP</div>
+    <h2 id="sourceDisclosureTitle">政府資訊來源與獨立聲明</h2>
+    <p><strong>本 App 是獨立的資訊與趣味工具，並非政府 App；未由任何政府機關開發、營運、贊助、背書或授權，不隸屬或代表任何政府機關，也不提供政府服務。</strong></p>
+    <p>本 App 顯示的政府資訊，直接取自下列官方且可公開存取的原始資料：</p>
+    <ul>
+      <li>USGS 即時地震資料：<a class="source-url" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" target="_blank" rel="noopener noreferrer">https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson</a></li>
+      <li>USGS 近 30 日 M4.5+ 地震資料：<a class="source-url" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson" target="_blank" rel="noopener noreferrer">https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson</a></li>
+      <li>NOAA 行星 K 指數：<a class="source-url" href="https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json" target="_blank" rel="noopener noreferrer">https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json</a></li>
+      <li>NOAA GOES 太陽 X 射線閃焰：<a class="source-url" href="https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json" target="_blank" rel="noopener noreferrer">https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json</a></li>
+    </ul>
+    <p>其他非政府資料來源：<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>、<a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a>、<a href="https://disease.sh/" target="_blank" rel="noopener noreferrer">disease.sh</a>。</p>
+    <p class="source-safety">本 App 不是災害預警、緊急警報、醫療或投資服務，不應作為安全關鍵決策依據。緊急情況請遵循所在地政府與官方緊急服務的指示。</p>
+  </section>
 
   <div class="grid" id="grid">
     <div class="card" data-s="load" id="c-quake">
@@ -263,13 +300,20 @@ footer code{font-family:var(--mono);font-size:11px}
 
   <footer>
     資料來源（全部免金鑰、瀏覽器直連）：
-    <code>USGS 地震目錄</code> ·
-    <code>NOAA SWPC 地磁 Kp</code> ·
-    <code>NOAA GOES 太陽 X 射線</code> ·
-    <code>Alternative.me 恐懼貪婪指數</code> ·
-    <code>wheretheiss.at 太空站軌道</code> ·
-    <code>disease.sh 疫情統計</code>
+    <a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer"><code>USGS 地震目錄</code></a> ·
+    <a href="https://services.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer"><code>NOAA SWPC 地磁 Kp</code></a> ·
+    <a href="https://services.swpc.noaa.gov/json/goes/" target="_blank" rel="noopener noreferrer"><code>NOAA GOES 太陽 X 射線</code></a> ·
+    <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer"><code>Alternative.me 恐懼貪婪指數</code></a> ·
+    <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer"><code>wheretheiss.at 太空站軌道</code></a> ·
+    <a href="https://disease.sh/" target="_blank" rel="noopener noreferrer"><code>disease.sh 疫情統計</code></a>
     <br>任一資料源掛掉時該面板會顯示「訊號中斷」並退出計分，不會編造數字。
+    <br><b>本 App 並非任何政府機關所開發、營運、背書或隸屬，亦不代表任何官方單位。</b>
+    緊急防災請以
+    <a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer">中央氣象署</a> /
+    <a href="https://www.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a> /
+    <a href="https://www.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA</a>
+    等官方公告為準，本畫面僅供研究與趣味參考。
+    <br><button id="privacyOptions" type="button" hidden style="margin-top:10px">廣告隱私設定</button>
   </footer>
 </div>
 
@@ -301,7 +345,92 @@ var SRC = {
 };
 
 var $ = function(id){ return document.getElementById(id); };
-var nf = function(n){ return (n||0).toLocaleString('zh-TW'); };
+var requestedLang = new URLSearchParams(window.location.search).get('lang');
+var storedLang = window.localStorage ? localStorage.getItem('doomsday-language') : null;
+var LANG = requestedLang === 'en' || requestedLang === 'zh' ? requestedLang :
+  (storedLang === 'en' || storedLang === 'zh' ? storedLang : (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'));
+var t = function(zh, en){ return LANG === 'en' ? en : zh; };
+var nf = function(n){ return (n||0).toLocaleString(LANG === 'en' ? 'en-US' : 'zh-TW'); };
+
+function setText(selector, value){
+  var element = document.querySelector(selector);
+  if(element) element.textContent = value;
+}
+
+function applyStaticLocale(){
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'zh-Hant';
+  $('languageToggle').textContent = LANG === 'en' ? '繁中' : 'EN';
+  $('languageToggle').setAttribute('aria-label', LANG === 'en' ? 'Switch to Traditional Chinese' : '切換為英文');
+  if(LANG !== 'en') return;
+
+  document.title = 'Is Earth Okay Today? — Doomsday Dashboard';
+  var metaDescription = document.querySelector('meta[name="description"]');
+  if(metaDescription) metaDescription.content = 'A playful live overview of earthquakes, geomagnetic storms, solar flares, the ISS, market fear, and global health signals.';
+  setText('.station-top .sigil', 'EARTH STATUS MONITOR · LIVE OPEN DATA');
+  setText('h1', 'Is Earth Okay Today?');
+  $('stamp').textContent = 'Not updated yet';
+  $('verdictText').textContent = 'Reading Earth signals…';
+  $('verdictSub').textContent = 'Checking six public data sources at once';
+  ['Very quiet','Normal','Something\'s up','Not great','Look outside'].forEach(function(value, index){
+    var item = document.querySelector('.band[data-b="' + index + '"]');
+    if(item) item.textContent = value;
+  });
+  var cards = {
+    quake:['01 · CRUST ACTIVITY','Loading','--<span class="u"> events</span>','Global earthquakes in the past 24 hours'],
+    kp:['02 · GEOMAGNETIC STORM','Loading','--<span class="u"> Kp</span>','Planetary geomagnetic disturbance index (0–9)'],
+    flare:['03 · SOLAR FLARES','Loading','--','GOES satellite X-ray flux class'],
+    fng:['04 · MARKET SENTIMENT','Loading','--<span class="u">/100</span>','Crypto Fear & Greed Index'],
+    iss:['05 · CIVILIZATION SIGNAL','Loading','--','International Space Station live position'],
+    covid:['06 · PANDEMIC AFTERIMAGE','Loading','--','Global cumulative COVID-19 statistics']
+  };
+  Object.keys(cards).forEach(function(key){
+    setText('#c-' + key + ' .card-label', cards[key][0]);
+    $('p-' + key).textContent = cards[key][1];
+    $('r-' + key).innerHTML = cards[key][2];
+    $('d-' + key).textContent = cards[key][3];
+  });
+  setText('.history-head h2', 'EARTH MOOD · LAST 30 DAYS');
+  $('histBody').innerHTML = '<div class="history-loading">Loading 30-day history…</div>';
+  setText('details summary', 'How is the Doomsday Score calculated?');
+  setText('.formula > p:first-child', 'The score adds risk points converted from six live signals. A higher score means Earth is having a busier day.');
+  var headers = document.querySelectorAll('.formula th');
+  ['Signal','Conversion','Points'].forEach(function(value, index){ if(headers[index]) headers[index].textContent = value; });
+  $('formulaBody').innerHTML = '<tr><td colspan="3" style="color:var(--muted)">Calculating…</td></tr>';
+  document.querySelector('.formula .note').innerHTML = 'This is a playful data project, <b>not a disaster warning system</b>. Earthquakes and health figures represent real people, so they are shown neutrally. For emergency information, follow official government alerts.';
+  $('refresh').textContent = 'Refresh signals';
+  $('auto').textContent = 'AUTO-REFRESH EVERY 60 SECONDS';
+  $('sourceDisclosure').innerHTML =
+    '<div class="source-kicker">INDEPENDENT · NOT A GOVERNMENT APP</div>' +
+    '<h2 id="sourceDisclosureTitle">Government information sources and independence notice</h2>' +
+    '<p><strong>This is an independent information and entertainment app. It is not a government app; it is not developed, operated, sponsored, endorsed, authorized by, affiliated with, or representative of any government agency, and it does not provide government services.</strong></p>' +
+    '<p>The government information displayed by this app comes directly from these official, publicly accessible source endpoints:</p>' +
+    '<ul>' +
+      '<li>USGS live earthquake feed: <a class="source-url" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson" target="_blank" rel="noopener noreferrer">https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson</a></li>' +
+      '<li>USGS 30-day M4.5+ earthquake feed: <a class="source-url" href="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson" target="_blank" rel="noopener noreferrer">https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.geojson</a></li>' +
+      '<li>NOAA planetary K-index: <a class="source-url" href="https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json" target="_blank" rel="noopener noreferrer">https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json</a></li>' +
+      '<li>NOAA GOES solar X-ray flares: <a class="source-url" href="https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json" target="_blank" rel="noopener noreferrer">https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json</a></li>' +
+    '</ul>' +
+    '<p>Other non-government sources: <a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a>, <a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer">Where the ISS at?</a>, and <a href="https://disease.sh/" target="_blank" rel="noopener noreferrer">disease.sh</a>.</p>' +
+    '<p class="source-safety">This app is not a disaster warning, emergency alert, medical, or investment service and must not be used for safety-critical decisions. In an emergency, follow your local government and official emergency services.</p>';
+  document.querySelector('footer').innerHTML =
+    'Sources (free, no API key): ' +
+    '<a href="https://earthquake.usgs.gov/" target="_blank" rel="noopener noreferrer"><code>USGS Earthquake Catalog</code></a> · ' +
+    '<a href="https://services.swpc.noaa.gov/" target="_blank" rel="noopener noreferrer"><code>NOAA SWPC Kp</code></a> · ' +
+    '<a href="https://services.swpc.noaa.gov/json/goes/" target="_blank" rel="noopener noreferrer"><code>NOAA GOES Solar X-ray</code></a> · ' +
+    '<a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer"><code>Alternative.me Fear & Greed</code></a> · ' +
+    '<a href="https://wheretheiss.at/" target="_blank" rel="noopener noreferrer"><code>wheretheiss.at ISS Orbit</code></a> · ' +
+    '<a href="https://disease.sh/" target="_blank" rel="noopener noreferrer"><code>disease.sh Global Health</code></a>' +
+    '<br>If a source is unavailable, that panel is marked “Signal offline” and excluded from the score. No values are invented.' +
+    '<br><b>This app is not developed, operated, endorsed by, or affiliated with any government agency, and does not represent any official entity.</b> ' +
+    'For emergency information, follow the official advisories of ' +
+    '<a href="https://www.cwa.gov.tw/" target="_blank" rel="noopener noreferrer">CWA</a> / ' +
+    '<a href="https://www.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a> / ' +
+    '<a href="https://www.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA</a>. ' +
+    'All data shown is for research and entertainment only.' +
+    '<br><button id="privacyOptions" type="button" hidden style="margin-top:10px">Ad privacy options</button>';
+}
+
+applyStaticLocale();
 
 /* 狀態與評語一律由同一個等級推導，避免「紅燈卻說一切正常」的矛盾 */
 var STATES = ['ok','warn','crit'];
@@ -317,9 +446,9 @@ function setCard(key, state, pillText){
   var p = $('p-'+key); if(p) p.textContent = pillText;
 }
 function offline(key, label){
-  setCard(key, 'load', '訊號中斷');
+  setCard(key, 'load', t('訊號中斷', 'Signal offline'));
   $('r-'+key).textContent = '—';
-  $('q-'+key).textContent = label + '暫時連不上，本次不列入計分。';
+  $('q-'+key).textContent = LANG === 'en' ? label + ' is temporarily unavailable and is excluded from this score.' : label + '暫時連不上，本次不列入計分。';
 }
 function getJSON(url){
   return fetch(url, {cache:'no-store'}).then(function(r){
@@ -336,13 +465,15 @@ function renderQuake(d){
   var big = f.filter(function(x){ return (x.properties.mag||0) >= 4.5; });
   var max = mags.length ? Math.max.apply(null, mags) : 0;
 
-  $('r-quake').innerHTML = nf(f.length) + '<span class="u"> 起</span>';
-  $('d-quake').innerHTML = '過去 24 小時全球地震 · 規模 4.5 以上 <b>' + big.length + '</b> 起 · 最大 <b>M' + max.toFixed(1) + '</b>';
+  $('r-quake').innerHTML = nf(f.length) + '<span class="u"> ' + t('起', 'events') + '</span>';
+  $('d-quake').innerHTML = LANG === 'en' ?
+    'Global earthquakes in the past 24 hours · <b>' + big.length + '</b> at M4.5+ · Largest <b>M' + max.toFixed(1) + '</b>' :
+    '過去 24 小時全球地震 · 規模 4.5 以上 <b>' + big.length + '</b> 起 · 最大 <b>M' + max.toFixed(1) + '</b>';
 
   var top = f.slice().sort(function(a,b){ return (b.properties.mag||0)-(a.properties.mag||0); }).slice(0,3);
   $('list-quake').innerHTML = top.map(function(x){
     var m = (x.properties.mag||0).toFixed(1);
-    var place = (x.properties.place||'不明位置').replace(/^\d+\s*km\s+/i,'');
+    var place = (x.properties.place||t('不明位置', 'Unknown location')).replace(/^\d+\s*km\s+/i,'');
     var hot = (x.properties.mag||0) >= 5.5 ? '<em>M'+m+'</em>' : 'M'+m;
     return '<div><span>'+hot+'</span><span>'+place.slice(0,26)+'</span></div>';
   }).join('');
@@ -353,11 +484,14 @@ function renderQuake(d){
   var pts = Math.min(25, countPts + magPts);
 
   var lv = apply('quake', band(pts, 10, 17),
-    ['平常', '有顯著事件', '活躍'],
-    ['地球在正常地呼吸。',
-     '有幾起有感規模，但以全球日常來說仍在範圍內。',
-     '今天地殼確實忙碌，數字背後是真實的人。']);
-  return { pts: pts, label: 'M4.5+ ' + big.length + ' 起（實測日均 ' + QUAKE_BASELINE + '），最大 M' + max.toFixed(1) };
+    LANG === 'en' ? ['Routine', 'Notable events', 'Active'] : ['平常', '有顯著事件', '活躍'],
+    LANG === 'en' ? ['Earth is breathing normally.',
+     'A few noticeable events, but still within the global daily range.',
+     'The crust is genuinely busy today. The numbers represent real people.'] :
+    ['地球在正常地呼吸。','有幾起有感規模，但以全球日常來說仍在範圍內。','今天地殼確實忙碌，數字背後是真實的人。']);
+  return { pts: pts, label: LANG === 'en' ?
+    'M4.5+ ' + big.length + ' (measured daily avg. ' + QUAKE_BASELINE + '), largest M' + max.toFixed(1) :
+    'M4.5+ ' + big.length + ' 起（實測日均 ' + QUAKE_BASELINE + '），最大 M' + max.toFixed(1) };
 }
 
 // 02 地磁 Kp：0-9 → 上限 20
@@ -368,8 +502,10 @@ function renderKp(arr){
   var kp = Number(last.Kp) || 0;
 
   $('r-kp').innerHTML = kp.toFixed(2).replace(/\.00$/,'') + '<span class="u"> Kp</span>';
-  var desc = kp >= 7 ? '強烈地磁暴' : kp >= 5 ? '地磁暴等級' : kp >= 4 ? '活躍' : '寧靜';
-  $('d-kp').innerHTML = '行星際地磁擾動指數（0–9）· 目前 <b>' + desc + '</b>';
+  var desc = LANG === 'en' ? (kp >= 7 ? 'severe storm' : kp >= 5 ? 'storm level' : kp >= 4 ? 'active' : 'quiet') :
+    (kp >= 7 ? '強烈地磁暴' : kp >= 5 ? '地磁暴等級' : kp >= 4 ? '活躍' : '寧靜');
+  $('d-kp').innerHTML = LANG === 'en' ? 'Planetary geomagnetic index (0–9) · Currently <b>' + desc + '</b>' :
+    '行星際地磁擾動指數（0–9）· 目前 <b>' + desc + '</b>';
 
   var hist = rows.slice(-24);
   $('spark-kp').innerHTML = hist.map(function(r,i){
@@ -380,11 +516,12 @@ function renderKp(arr){
 
   var pts = Math.min(20, (kp/9) * 20 * (kp>=5 ? 1.35 : 1));
   apply('kp', band(kp, 4, 6),
-    ['寧靜', '活躍', '地磁暴'],
-    ['磁場穩定，指南針可以放心用。',
-     '地球磁場今天有點躁動。',
-     '高緯度可能看得到極光，順便干擾一下 GPS。']);
-  return { pts: pts, label: 'Kp ' + kp + '（' + desc + '）' };
+    LANG === 'en' ? ['Quiet', 'Active', 'Geomagnetic storm'] : ['寧靜', '活躍', '地磁暴'],
+    LANG === 'en' ? ['The magnetic field is stable. Compasses may relax.',
+     'Earth\'s magnetic field is a little restless today.',
+     'Auroras may appear at high latitudes, with possible GPS disruption.'] :
+    ['磁場穩定，指南針可以放心用。','地球磁場今天有點躁動。','高緯度可能看得到極光，順便干擾一下 GPS。']);
+  return { pts: pts, label: 'Kp ' + kp + (LANG === 'en' ? ' (' + desc + ')' : '（' + desc + '）') };
 }
 
 // 03 太陽閃焰：A/B/C/M/X → 上限 15
@@ -397,16 +534,19 @@ function renderFlare(arr){
   var pts = scale[letter] || 0;
 
   $('r-flare').textContent = cls;
-  var names = { A:'極微弱', B:'微弱', C:'小型', M:'中型', X:'強烈' };
-  $('d-flare').innerHTML = 'GOES 衛星 X 射線通量等級 · <b>' + (names[letter]||'未知') + '閃焰</b>' +
-    (o.max_class ? ' · 今日最大 ' + o.max_class : '');
+  var names = LANG === 'en' ? { A:'minimal', B:'weak', C:'minor', M:'moderate', X:'strong' } :
+    { A:'極微弱', B:'微弱', C:'小型', M:'中型', X:'強烈' };
+  $('d-flare').innerHTML = LANG === 'en' ?
+    'GOES satellite X-ray flux · <b>' + (names[letter]||'unknown') + ' flare</b>' + (o.max_class ? ' · Today\'s max ' + o.max_class : '') :
+    'GOES 衛星 X 射線通量等級 · <b>' + (names[letter]||'未知') + '閃焰</b>' + (o.max_class ? ' · 今日最大 ' + o.max_class : '');
 
   apply('flare', band(pts, 5, 11),
-    ['安靜', '有活動', '強閃焰'],
-    ['太陽今天很乖。',
-     '太陽有點小動作，日常等級的閃焰。',
-     '太陽今天心情很差，無線電與衛星可能受影響。']);
-  return { pts: pts, label: '等級 ' + cls };
+    LANG === 'en' ? ['Quiet', 'Active', 'Strong flare'] : ['安靜', '有活動', '強閃焰'],
+    LANG === 'en' ? ['The Sun is behaving today.',
+     'A routine solar flare is making a small appearance.',
+     'The Sun is in a bad mood. Radio and satellites may notice.'] :
+    ['太陽今天很乖。','太陽有點小動作，日常等級的閃焰。','太陽今天心情很差，無線電與衛星可能受影響。']);
+  return { pts: pts, label: t('等級 ', 'Class ') + cls };
 }
 
 // 04 恐懼貪婪：越恐懼分數越高 → 上限 20
@@ -415,19 +555,20 @@ function renderFng(d){
   if(!o) throw new Error('no fng');
   var v = Number(o.value) || 0;
   var cn = { 'Extreme Fear':'極度恐懼','Fear':'恐懼','Neutral':'中性','Greed':'貪婪','Extreme Greed':'極度貪婪' };
-  var label = cn[o.value_classification] || o.value_classification;
+  var label = LANG === 'en' ? o.value_classification : (cn[o.value_classification] || o.value_classification);
 
   $('r-fng').innerHTML = v + '<span class="u">/100</span>';
-  $('d-fng').innerHTML = '加密貨幣恐懼與貪婪指數 · 目前 <b>' + label + '</b>（0＝極恐慌）';
+  $('d-fng').innerHTML = LANG === 'en' ? 'Crypto Fear & Greed Index · Currently <b>' + label + '</b> (0 = extreme fear)' :
+    '加密貨幣恐懼與貪婪指數 · 目前 <b>' + label + '</b>（0＝極恐慌）';
 
   var pts = ((100 - v) / 100) * 20;
-  var calm = v >= 75 ? '大家都很貪婪，歷史上這種時候特別值得冷靜。' : '市場情緒還算平穩。';
+  var calm = LANG === 'en' ? (v >= 75 ? 'Greed is high. Historically, this is a good time to stay calm.' : 'Market sentiment is relatively steady.') :
+    (v >= 75 ? '大家都很貪婪，歷史上這種時候特別值得冷靜。' : '市場情緒還算平穩。');
   apply('fng', band(100 - v, 55, 75),
     [label, label, label],
-    [calm,
-     '市場明顯偏向恐懼那一側。',
-     '市場正在瑟瑟發抖。這裡只呈現指數，不構成任何投資建議。']);
-  return { pts: pts, label: v + '（' + label + '）' };
+    LANG === 'en' ? [calm,'The market is leaning noticeably toward fear.','The market is shaking. This index is information, not investment advice.'] :
+    [calm,'市場明顯偏向恐懼那一側。','市場正在瑟瑟發抖。這裡只呈現指數，不構成任何投資建議。']);
+  return { pts: pts, label: v + (LANG === 'en' ? ' (' + label + ')' : '（' + label + '）') };
 }
 
 // 05 ISS：文明存續信號，在線反而「減分」
@@ -438,12 +579,15 @@ function renderIss(d){
 
   $('r-iss').style.fontSize = '25px';
   $('r-iss').textContent = Math.abs(lat).toFixed(1) + '°' + ns + '  ' + Math.abs(lon).toFixed(1) + '°' + ew;
-  $('d-iss').innerHTML = '高度 <b>' + Math.round(d.altitude) + ' km</b> · 時速 <b>' +
-    nf(Math.round(d.velocity)) + ' km/h</b> · ' + (d.visibility === 'daylight' ? '日照區' : '地球陰影中');
+  $('d-iss').innerHTML = LANG === 'en' ? 'Altitude <b>' + Math.round(d.altitude) + ' km</b> · Speed <b>' +
+    nf(Math.round(d.velocity)) + ' km/h</b> · ' + (d.visibility === 'daylight' ? 'daylight' : 'in Earth\'s shadow') :
+    '高度 <b>' + Math.round(d.altitude) + ' km</b> · 時速 <b>' + nf(Math.round(d.velocity)) + ' km/h</b> · ' +
+    (d.visibility === 'daylight' ? '日照區' : '地球陰影中');
 
-  setCard('iss', 'ok', '在軌運行');
-  $('q-iss').textContent = '太空站還在天上繞，代表人類文明今天照常營業。（減 5 分）';
-  return { pts: -5, label: '在軌運行（文明加成 −5）' };
+  setCard('iss', 'ok', t('在軌運行', 'In orbit'));
+  $('q-iss').textContent = t('太空站還在天上繞，代表人類文明今天照常營業。（減 5 分）',
+    'The ISS is still circling overhead, so civilization remains open for business. (−5 points)');
+  return { pts: -5, label: t('在軌運行（文明加成 −5）', 'In orbit (civilization bonus −5)') };
 }
 
 // 06 疫情：只用累計/現存，不用已停更的「今日」
@@ -451,21 +595,29 @@ function renderCovid(d){
   if(!d || !d.cases) throw new Error('no covid');
   var active = d.active || 0;
 
-  $('r-covid').innerHTML = (active/1e6).toFixed(1) + '<span class="u"> 百萬現存</span>';
-  $('d-covid').innerHTML = '累計確診 <b>' + (d.cases/1e8).toFixed(1) + ' 億</b> · 重症 <b>' +
-    nf(d.critical) + '</b> · 影響 <b>' + d.affectedCountries + '</b> 國';
+  $('r-covid').innerHTML = (active/1e6).toFixed(1) + '<span class="u"> ' + t('百萬現存', 'M active') + '</span>';
+  $('d-covid').innerHTML = LANG === 'en' ? 'Cumulative cases <b>' + (d.cases/1e9).toFixed(2) + 'B</b> · Critical <b>' +
+    nf(d.critical) + '</b> · <b>' + d.affectedCountries + '</b> countries affected' :
+    '累計確診 <b>' + (d.cases/1e8).toFixed(1) + ' 億</b> · 重症 <b>' + nf(d.critical) + '</b> · 影響 <b>' + d.affectedCountries + '</b> 國';
 
   var pts = Math.min(10, active / 4e6);
   apply('covid', band(pts, 7, 9.5),
-    ['已平緩', '仍有量體', '通報上升'],
-    ['全球每日新增通報早已進入平緩期，這格留著當歷史刻度。',
-     '累計量體仍大，但每日新增已趨於平緩。',
-     '現存病例數偏高，請以各國衛生單位公告為準。']);
-  return { pts: pts, label: '現存 ' + (active/1e6).toFixed(1) + ' 百萬例' };
+    LANG === 'en' ? ['Eased', 'Still substantial', 'Reports rising'] : ['已平緩', '仍有量體', '通報上升'],
+    LANG === 'en' ? ['Daily global reporting has largely eased; this panel remains as a historical gauge.',
+     'The cumulative scale is still large, although daily reporting has eased.',
+     'Active cases are elevated. Follow official public health guidance.'] :
+    ['全球每日新增通報早已進入平緩期，這格留著當歷史刻度。','累計量體仍大，但每日新增已趨於平緩。','現存病例數偏高，請以各國衛生單位公告為準。']);
+  return { pts: pts, label: LANG === 'en' ? (active/1e6).toFixed(1) + ' million active cases' : '現存 ' + (active/1e6).toFixed(1) + ' 百萬例' };
 }
 
 /* ---------------- 總分與判詞 ---------------- */
-var BANDS = [
+var BANDS = LANG === 'en' ? [
+  { max:20, text:'Earth is very quiet today', sub:'Nothing unusual is happening. That is good news.' },
+  { max:40, text:'Everything looks normal', sub:'A background-noise level apocalypse.' },
+  { max:60, text:'Something is up, but don\'t panic', sub:'A few instruments are moving within tolerable ranges.' },
+  { max:80, text:'Maybe stay in today', sub:'Several signals are lighting up at once.' },
+  { max:101, text:'You may want to look outside', sub:'The dashboard is busy, but you are probably still safe.' }
+] : [
   { max:20, text:'地球今天很無聊', sub:'沒什麼特別的事，這是好消息。' },
   { max:40, text:'一切正常，可以繼續上班', sub:'背景雜訊等級的世界末日。' },
   { max:60, text:'有點事，但還輪不到你擔心', sub:'幾個儀表在動，都在可接受範圍。' },
@@ -486,8 +638,10 @@ function paint(total, parts, okCount){
   $('score').style.color = color;
   /* 少了資料不等於安全：訊號中斷時明講分數不完整，不讓低分被誤讀成平安 */
   if(missing > 0){
-    $('verdictText').textContent = '資料不完整，無法判斷';
-    $('verdictSub').textContent = missing + ' 個訊號中斷，目前分數只反映還連得上的 ' + okCount + ' 個來源。';
+    $('verdictText').textContent = t('資料不完整，無法判斷', 'Incomplete data — unable to judge');
+    $('verdictSub').textContent = LANG === 'en' ?
+      missing + ' signals are offline. This score reflects only ' + okCount + ' reachable sources.' :
+      missing + ' 個訊號中斷，目前分數只反映還連得上的 ' + okCount + ' 個來源。';
     $('score').style.color = 'var(--muted)';
     $('meterFill').style.background = 'var(--dead)';
   } else {
@@ -501,7 +655,7 @@ function paint(total, parts, okCount){
   $('formulaBody').innerHTML = parts.map(function(p){
     return '<tr><td>'+p.name+'</td><td style="color:var(--muted)">'+p.label+'</td><td>'+
       (p.pts>=0?'+':'') + p.pts.toFixed(1)+'</td></tr>';
-  }).join('') + '<tr><td colspan="2" style="font-weight:700">合計</td><td style="font-weight:700">'+
+  }).join('') + '<tr><td colspan="2" style="font-weight:700">' + t('合計', 'Total') + '</td><td style="font-weight:700">'+
     Math.round(pct)+'</td></tr>';
 }
 
@@ -546,7 +700,7 @@ function buildHistory(quakeGeo, fngData){
 
 function drawHistory(days){
   if(days.length < 5){
-    $('histBody').innerHTML = '<div class="history-loading">歷史資料不足，無法繪製曲線。</div>';
+    $('histBody').innerHTML = '<div class="history-loading">' + t('歷史資料不足，無法繪製曲線。', 'Not enough history to draw a chart.') + '</div>';
     return;
   }
   var W = 600, H = 130, L = 26, R = 594, T = 12, B = 108;
@@ -573,7 +727,9 @@ function drawHistory(days){
 
   $('histBody').innerHTML =
     '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
-    'aria-label="最近 ' + n + ' 天回溯指數曲線，平均 ' + Math.round(avg) + '，最高 ' + peak.score + ' 於 ' + peak.label + '">' +
+    'aria-label="' + (LANG === 'en' ?
+      'Retrospective index for the last ' + n + ' days, average ' + Math.round(avg) + ', peak ' + peak.score + ' on ' + peak.label :
+      '最近 ' + n + ' 天回溯指數曲線，平均 ' + Math.round(avg) + '，最高 ' + peak.score + ' 於 ' + peak.label) + '">' +
       gridY +
       '<polygon class="area" points="' + area + '"/>' +
       '<polyline class="line" points="' + pts + '"/>' +
@@ -582,19 +738,27 @@ function drawHistory(days){
     '</svg>' +
     '<div class="chart-x"><span>' + days[0].label + '</span>' +
       '<span>' + days[Math.floor(n/2)].label + '</span><span>' + last.label + '</span></div>' +
-    '<p class="history-note">曲線＝<b>地震＋市場情緒</b>兩項的合成指數（這兩項才有公開的每日歷史）。' +
+    (LANG === 'en' ?
+      '<p class="history-note">This line combines <b>earthquakes + market sentiment</b>, the two signals with public daily history. ' +
+      'The other four are live-only, so this is <b>not the same scale</b> as the six-signal score above. ' +
+      'Today is excluded while earthquake data is still accumulating.</p>' :
+      '<p class="history-note">曲線＝<b>地震＋市場情緒</b>兩項的合成指數（這兩項才有公開的每日歷史）。' +
       '其餘四項只提供當下數值，無法回溯，因此與頂部的六項即時指數<b>不是同一把尺</b>，但 30 天之間可以互相比較。' +
-      '不含今日：今天的地震資料還在累積中。</p>';
+      '不含今日：今天的地震資料還在累積中。</p>');
 
-  $('histStat').innerHTML = '30 日平均 <b>' + Math.round(avg) + '</b> · 最高 <b>' + peak.score +
-    '</b>（' + peak.label + '） · 最低 <b>' + days.reduce(function(a,b){ return Math.min(a,b.score); }, 100) + '</b>';
+  $('histStat').innerHTML = LANG === 'en' ?
+    '30-day avg. <b>' + Math.round(avg) + '</b> · Peak <b>' + peak.score + '</b> (' + peak.label +
+      ') · Low <b>' + days.reduce(function(a,b){ return Math.min(a,b.score); }, 100) + '</b>' :
+    '30 日平均 <b>' + Math.round(avg) + '</b> · 最高 <b>' + peak.score + '</b>（' + peak.label +
+      '） · 最低 <b>' + days.reduce(function(a,b){ return Math.min(a,b.score); }, 100) + '</b>';
 }
 
 function loadHistory(){
   Promise.all([ getJSON(SRC.quakeMonth), getJSON(SRC.fngMonth) ])
     .then(function(r){ drawHistory(buildHistory(r[0], r[1])); })
     .catch(function(){
-      $('histBody').innerHTML = '<div class="history-loading">歷史資料源暫時連不上，稍後重新讀取即可。</div>';
+      $('histBody').innerHTML = '<div class="history-loading">' +
+        t('歷史資料源暫時連不上，稍後重新讀取即可。', 'History sources are temporarily unavailable. Try again later.') + '</div>';
       $('histStat').textContent = '';
     });
 }
@@ -602,15 +766,48 @@ function loadHistory(){
 /* ---------------- 廣告位 ----------------
    AdMob 只適用於原生 App（由原生層繪製橫幅），網頁版對應的產品是 AdSense。
    兩者共用這個位置：原生殼偵測到就讓出底部空間，網頁則在填入 ID 後插入 AdSense。 */
-function initAds(){
-  if(window.Capacitor || window.cordova){
-    document.body.classList.add('native-shell');   // AdMob 橫幅由原生層蓋在底部
+var ADMOB = {
+  banner: {
+    android: 'ca-app-pub-7927361926882871/3284047536',
+    ios: 'ca-app-pub-7927361926882871/3636355615'
+  },
+  testing: false
+};
+
+async function initAds(){
+  if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
+    document.body.classList.add('native-shell');
+    try {
+      var AdMob = window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if(!AdMob) return;
+      await AdMob.initialize({});
+      var consent = await AdMob.requestConsentInfo();
+      if(!consent.canRequestAds && consent.isConsentFormAvailable){
+        consent = await AdMob.showConsentForm();
+      }
+      var privacyButton = $('privacyOptions');
+      if(consent.privacyOptionsRequirementStatus === 'REQUIRED'){
+        privacyButton.hidden = false;
+        privacyButton.onclick = function(){ AdMob.showPrivacyOptionsForm(); };
+      }
+      if(!consent.canRequestAds) return;
+      var platform = window.Capacitor.getPlatform();
+      await AdMob.showBanner({
+        adId: ADMOB.banner[platform],
+        adSize: 'ADAPTIVE_BANNER',
+        position: 'BOTTOM_CENTER',
+        margin: 0,
+        isTesting: ADMOB.testing
+      });
+    } catch(e) {
+      console.warn('AdMob banner failed:', e && e.message ? e.message : e);
+    }
     return;
   }
   if(!AD.adsenseClient || !AD.adsenseSlot) return; // 沒設定就完全不渲染，避免空框
 
   var host = $('adslot');
-  host.innerHTML = '<span class="ad-label">廣告</span>' +
+  host.innerHTML = '<span class="ad-label">' + t('廣告', 'Ad') + '</span>' +
     '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD.adsenseClient +
     '" data-ad-slot="' + AD.adsenseSlot + '" data-ad-format="horizontal" data-full-width-responsive="true"></ins>';
 
@@ -624,33 +821,34 @@ function initAds(){
 
 /* ---------------- 主流程 ---------------- */
 var JOBS = [
-  { key:'quake', name:'地殼活動', url:SRC.quake, fn:renderQuake, label:'地震資料' },
-  { key:'kp',    name:'地磁風暴', url:SRC.kp,    fn:renderKp,    label:'地磁資料' },
-  { key:'flare', name:'太陽閃焰', url:SRC.flare, fn:renderFlare, label:'太陽觀測' },
-  { key:'fng',   name:'市場情緒', url:SRC.fng,   fn:renderFng,   label:'市場指數' },
-  { key:'iss',   name:'文明存續', url:SRC.iss,   fn:renderIss,   label:'太空站定位' },
-  { key:'covid', name:'疫情殘影', url:SRC.covid, fn:renderCovid, label:'疫情統計' }
+  { key:'quake', name:t('地殼活動','Crust activity'), url:SRC.quake, fn:renderQuake, label:t('地震資料','Earthquake data') },
+  { key:'kp',    name:t('地磁風暴','Geomagnetic storm'), url:SRC.kp, fn:renderKp, label:t('地磁資料','Geomagnetic data') },
+  { key:'flare', name:t('太陽閃焰','Solar flares'), url:SRC.flare, fn:renderFlare, label:t('太陽觀測','Solar observations') },
+  { key:'fng',   name:t('市場情緒','Market sentiment'), url:SRC.fng, fn:renderFng, label:t('市場指數','Market index') },
+  { key:'iss',   name:t('文明存續','Civilization signal'), url:SRC.iss, fn:renderIss, label:t('太空站定位','Space station location') },
+  { key:'covid', name:t('疫情殘影','Pandemic afterimage'), url:SRC.covid, fn:renderCovid, label:t('疫情統計','Global health data') }
 ];
 
 function refresh(){
   var btn = $('refresh');
-  btn.disabled = true; btn.textContent = '讀取中…';
+  btn.disabled = true; btn.textContent = t('讀取中…', 'Loading…');
 
   Promise.all(JOBS.map(function(j){
     return getJSON(j.url).then(function(d){
       try { var r = j.fn(d); return { name:j.name, pts:r.pts, label:r.label, ok:true }; }
-      catch(e){ offline(j.key, j.label); return { name:j.name, pts:0, label:'資料格式異常，不計分', ok:false }; }
+      catch(e){ offline(j.key, j.label); return { name:j.name, pts:0, label:t('資料格式異常，不計分','Invalid data; excluded'), ok:false }; }
     }).catch(function(){
       offline(j.key, j.label);
-      return { name:j.name, pts:0, label:'訊號中斷，不計分', ok:false };
+      return { name:j.name, pts:0, label:t('訊號中斷，不計分','Signal offline; excluded'), ok:false };
     });
   })).then(function(parts){
     var total = parts.reduce(function(s,p){ return s + p.pts; }, 0);
     var n = parts.filter(function(p){ return p.ok; }).length;
     paint(total, parts, n);
     var t = new Date();
-    $('stamp').textContent = '更新於 ' + t.toTimeString().slice(0,8) + '（' + n + '/6 訊號正常）';
-    btn.disabled = false; btn.textContent = '重新讀取';
+    $('stamp').textContent = LANG === 'en' ? 'Updated at ' + t.toTimeString().slice(0,8) + ' (' + n + '/6 signals online)' :
+      '更新於 ' + t.toTimeString().slice(0,8) + '（' + n + '/6 訊號正常）';
+    btn.disabled = false; btn.textContent = t('重新讀取', 'Refresh signals');
   });
 }
 
@@ -661,6 +859,13 @@ function tick(){
 setInterval(tick, 1000); tick();
 
 $('refresh').addEventListener('click', function(){ refresh(); loadHistory(); });
+$('languageToggle').addEventListener('click', function(){
+  var next = LANG === 'en' ? 'zh' : 'en';
+  if(window.localStorage) localStorage.setItem('doomsday-language', next);
+  var url = new URL(window.location.href);
+  url.searchParams.set('lang', next);
+  window.location.href = url.toString();
+});
 setInterval(refresh, 60000);
 initAds();
 refresh();
