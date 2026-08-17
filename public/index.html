@@ -313,7 +313,8 @@ footer code{font-family:var(--mono);font-size:11px}
     <a href="https://www.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a> /
     <a href="https://www.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA</a>
     等官方公告為準，本畫面僅供研究與趣味參考。
-    <br><button id="privacyOptions" type="button" hidden style="margin-top:10px">廣告隱私設定</button>
+    <br><a id="privacyPolicyLink" href="privacy.html">隱私權政策</a>
+    <button id="privacyOptions" type="button" hidden style="margin:10px 0 0 8px">廣告隱私設定</button>
   </footer>
 </div>
 
@@ -427,7 +428,8 @@ function applyStaticLocale(){
     '<a href="https://www.usgs.gov/" target="_blank" rel="noopener noreferrer">USGS</a> / ' +
     '<a href="https://www.noaa.gov/" target="_blank" rel="noopener noreferrer">NOAA</a>. ' +
     'All data shown is for research and entertainment only.' +
-    '<br><button id="privacyOptions" type="button" hidden style="margin-top:10px">Ad privacy options</button>';
+    '<br><a id="privacyPolicyLink" href="privacy.html">Privacy Policy</a>' +
+    '<button id="privacyOptions" type="button" hidden style="margin:10px 0 0 8px">Ad privacy options</button>';
 }
 
 applyStaticLocale();
@@ -768,14 +770,19 @@ function loadHistory(){
    兩者共用這個位置：原生殼偵測到就讓出底部空間，網頁則在填入 ID 後插入 AdSense。 */
 var ADMOB = {
   banner: {
-    android: 'ca-app-pub-7927361926882871/3284047536',
-    ios: 'ca-app-pub-7927361926882871/3636355615'
+    android: 'ca-app-pub-7927361926882871/3284047536'
   },
   testing: false
 };
 
 async function initAds(){
   if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
+    var platform = window.Capacitor.getPlatform();
+    if(platform === 'ios'){
+      var privacyLink = $('privacyPolicyLink');
+      if(privacyLink) privacyLink.href = 'privacy-ios.html';
+      return;
+    }
     document.body.classList.add('native-shell');
     try {
       var AdMob = window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
@@ -791,7 +798,6 @@ async function initAds(){
         privacyButton.onclick = function(){ AdMob.showPrivacyOptionsForm(); };
       }
       if(!consent.canRequestAds) return;
-      var platform = window.Capacitor.getPlatform();
       await AdMob.showBanner({
         adId: ADMOB.banner[platform],
         adSize: 'ADAPTIVE_BANNER',
